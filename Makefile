@@ -6,7 +6,8 @@ COMPOSE := docker compose -f docker-compose.yml
 PROJECT_DIR ?= $(CURDIR)
 PROJECT_DIR := $(abspath $(PROJECT_DIR))
 
-.PHONY: help init build up open down logs clean rebuild update shell volumes install uninstall
+.PHONY: help init build up open down logs clean rebuild update shell volumes install install-fonts uninstall \
+        profile-build profile-rebuild
 
 help: ## Exibe os comandos disponíveis
 	@echo "LunarVim Docker - Comandos disponíveis:"
@@ -75,6 +76,38 @@ install: ## Instala o comando 'lvim' globalmente (~/.local/bin/lvim)
 	@chmod +x ~/.local/bin/lvim
 	@echo "Comando 'lvim' instalado em ~/.local/bin/lvim"
 	@echo "Certifique-se de que ~/.local/bin está no seu PATH."
+
+install-fonts: ## Instala as Hack Nerd Fonts no sistema host
+	@echo "Instalando Hack Nerd Fonts..."
+	@mkdir -p ~/.local/share/fonts
+	@cp fonts/HackNerdFont*.ttf ~/.local/share/fonts/
+	@cp fonts/HackNerdFontMono*.ttf ~/.local/share/fonts/
+	@cp fonts/HackNerdFontPropo*.ttf ~/.local/share/fonts/
+	@fc-cache -fv ~/.local/share/fonts > /dev/null
+	@echo "Fontes instaladas. Reinicie seu terminal e configure a fonte 'Hack Nerd Font'."
+
+# ======================
+# ======= PERFIS =======
+# ======================
+
+profile-build: ## Constrói um perfil de desenvolvimento. Uso: make profile-build PROFILE=python
+	@[ -n "$(PROFILE)" ] || (echo "Erro: informe o perfil. Ex: make profile-build PROFILE=python" && exit 1)
+	@[ -d "profiles/$(PROFILE)" ] || (echo "Erro: perfil '$(PROFILE)' não encontrado em profiles/" && exit 1)
+	@echo "Construindo perfil: $(PROFILE)..."
+	@docker build \
+		-f profiles/$(PROFILE)/Dockerfile \
+		-t $(IMAGE):$(PROFILE) \
+		. 2>&1 | tee build.log
+	@echo "Imagem $(IMAGE):$(PROFILE) pronta."
+
+profile-rebuild: ## Reconstrói um perfil sem cache. Uso: make profile-rebuild PROFILE=python
+	@[ -n "$(PROFILE)" ] || (echo "Erro: informe o perfil. Ex: make profile-rebuild PROFILE=python" && exit 1)
+	@[ -d "profiles/$(PROFILE)" ] || (echo "Erro: perfil '$(PROFILE)' não encontrado em profiles/" && exit 1)
+	@echo "Reconstruindo perfil: $(PROFILE) (sem cache)..."
+	@docker build --no-cache \
+		-f profiles/$(PROFILE)/Dockerfile \
+		-t $(IMAGE):$(PROFILE) \
+		. 2>&1 | tee build.log
 
 uninstall: ## Remove o comando 'lvim' instalado globalmente
 	@rm -f ~/.local/bin/lvim

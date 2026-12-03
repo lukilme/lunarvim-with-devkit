@@ -1,17 +1,40 @@
 #!/usr/bin/env bash
 
 # Uso:
-#   lvim                  → abre o diretório atual
-#   lvim caminho/projeto  → abre o projeto especificado como root
+#   lvim                             → abre o diretório atual (perfil default)
+#   lvim caminho/projeto             → abre o projeto especificado (perfil default)
+#   lvim caminho/projeto --profile python  → abre com perfil Python
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CONFIG_FILE="$SCRIPT_DIR/../config/config.lua"
+ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+
+IMAGE_BASE="lunvarvim-lunarvim"
+PROFILE="default"
+TARGET=""
+
+# Parse de argumentos
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --profile)
+            PROFILE="$2"
+            shift 2
+            ;;
+        -*)
+            echo "Opção desconhecida: $1"
+            exit 1
+            ;;
+        *)
+            TARGET="$1"
+            shift
+            ;;
+    esac
+done
 
 # Resolve o diretório alvo
-if [ $# -ge 1 ]; then
-    TARGET="$(realpath "$1")"
+if [ -n "$TARGET" ]; then
+    TARGET="$(realpath "$TARGET")"
 else
     TARGET="$(pwd)"
 fi
@@ -21,7 +44,23 @@ if [ ! -d "$TARGET" ]; then
     exit 1
 fi
 
-echo "Abrindo: $TARGET"
+# Resolve imagem e config pelo perfil
+if [ "$PROFILE" = "default" ]; then
+    IMAGE="$IMAGE_BASE:latest"
+    CONFIG_FILE="$ROOT_DIR/config/config.lua"
+else
+    IMAGE="$IMAGE_BASE:$PROFILE"
+    CONFIG_FILE="$ROOT_DIR/profiles/$PROFILE/config.lua"
+
+    if [ ! -f "$CONFIG_FILE" ]; then
+        echo "Erro: perfil '$PROFILE' não encontrado em profiles/$PROFILE/"
+        exit 1
+    fi
+fi
+
+echo "Perfil : $PROFILE"
+echo "Imagem : $IMAGE"
+echo "Projeto: $TARGET"
 
 docker run --rm -it \
     -v "$TARGET":/app \
@@ -32,4 +71,4 @@ docker run --rm -it \
     -v lvim-cache:/home/dev/.cache \
     -v lvim-state:/home/dev/.local/state \
     --workdir /app \
-    shieldwalll/lunarvim
+    "$IMAGE"

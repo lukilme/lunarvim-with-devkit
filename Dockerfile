@@ -21,8 +21,10 @@ RUN apt-get install -y ./nvim-linux64.deb make nodejs cargo g++
 RUN wget https://raw.githubusercontent.com/lunarvim/lunarvim/master/utils/installer/install.sh
 RUN chown dev:dev install.sh
 
-#2.2 nerdfonts dependencies (as root)
-RUN apt-get install -y fontconfig
+#2.2 - nerdfonts dependencies (as root)
+# fontconfig is only needed if fonts are installed inside the container.
+# Since fonts are rendered by the host terminal, this is not required here.
+# See: make install-fonts
 
 #Switching to user dev.
 USER dev
