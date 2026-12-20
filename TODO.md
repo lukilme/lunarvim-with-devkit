@@ -11,6 +11,7 @@
 - [x] Configurar PostgreSQL <!-- issue: 3 | uuid: d79900df-09c1-49a0-8668-5095bc4dd5d4 -->
 
     Preciso configurar os testes
+    
 ## Frontend
 
 - [ ] Implementar dashboard de telemetria <!-- issue: 4 | uuid: a89c9842-182b-4740-96ac-ef4eca965c07 -->
