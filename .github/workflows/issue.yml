@@ -36,7 +36,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-        run: python scripts/actions/todo_sync.py
+        run: python .github/scripts/todo_sync.py
 
       - name: Persist issue identifiers
         run: |
